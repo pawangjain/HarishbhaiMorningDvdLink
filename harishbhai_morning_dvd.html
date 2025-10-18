@@ -1,0 +1,143 @@
+<html>
+
+<body>
+
+
+
+    
+        <h2><label id="date_label">Dada Live VCD Date:</label></h2>
+    
+
+    <script>
+	
+	var load = 0;
+	
+	window.onload = function(){
+   setTimeout(function(){
+       myFunction();
+   }, 1000);
+};
+	
+	const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+
+function DateAndTime(value) {
+ 
+
+    var dat = value.getDate() +
+        "-" +
+        monthNames[value.getMonth()] +
+        "-" +
+        value.getFullYear();
+
+    var hours = value.getHours();
+    var minutes = value.getMinutes();
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // the hour '0' should be '12'
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    var strTime = hours + ':' + minutes + ' ' + ampm;
+    return dat + ' ' + strTime;//{ Date: dat, Time: strTime };
+}
+
+	
+	
+	
+	var currentTime = new Date();
+
+var currentOffset = currentTime.getTimezoneOffset();
+
+var ISTOffset = 330;   // IST offset UTC +5:30 
+
+var ISTTime = new Date(currentTime.getTime() + (ISTOffset + currentOffset)*60000);
+
+// ISTTime now represents the time in IST coordinates
+
+var hoursIST = ISTTime.getHours()
+var minutesIST = ISTTime.getMinutes()
+
+document.write("<b>" + hoursIST + ":" + minutesIST + " " + "</b>")
+
+var dd = new Date().toLocaleString('en-GB', {timeZone: 'Asia/Kolkata'})
+
+document.getElementById("date_label").innerHTML = "Dada Live VCD Date: " + dd;
+
+	
+	var iframeMarkup = '';
+
+
+        function myFunction() {
+		
+		const xhr = new XMLHttpRequest();
+
+// Define the data we want to send
+const data = {
+ 
+};
+
+// Set up the request
+xhr.open("POST", "https://akfast.akonnect.org/api/fetch_live_info_for_tv/", true);
+xhr.setRequestHeader("Content-Type", "application/json");
+
+// Send the request
+xhr.send(JSON.stringify(data));
+
+// Event handler for success
+xhr.onload = function () {
+	iframeMarkup = '';
+  if (xhr.status === 200) {
+    console.log("Success:", JSON.parse(xhr.responseText));
+	var res = JSON.parse(xhr.responseText);
+	if (res && res.data && res.data.special_satsang_video_list) {
+		console.log("1111:",res.data.special_satsang_video_list[0].videoUrl);
+		
+		for (i = 0; i < res.data.special_satsang_video_list.length; i++) {
+		
+		const videoId = getId(res.data.special_satsang_video_list[i].videoUrl);
+ iframeMarkup = iframeMarkup + '<br /><br /> <iframe width="560" height="315" src="https://www.youtube.com/embed/' 
+    + videoId + '" frameborder="0" allowfullscreen></iframe>';
+	
+	}
+	
+	document.getElementById("vcd_div").innerHTML = iframeMarkup;
+	
+	console.log("2222:",iframeMarkup);
+	
+	
+	}
+  } else {
+    console.error("Error:", xhr.statusText);
+  }
+};
+
+// Event handler for error
+xhr.onerror = function () {
+  console.error("Request failed:", xhr.statusText);
+};
+		
+		
+		
+		return;
+       
+        }
+		
+		
+		function getId(url) {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+
+    return (match && match[2].length === 11)
+      ? match[2]
+      : null;
+}
+    
+
+	
+	
+    </script>
+	
+	<div id="vcd_div" ></div>
+
+</body>
+
+</html>
